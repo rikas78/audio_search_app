@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GT7 Setup Manager - Sim is Real</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">🏎️ GT7 Setup Manager</div>
+        <nav>
+            <button class="nav-btn" onclick="showPage('setup')">Setup Editor</button>
+            <button class="nav-btn" onclick="showPage('library')">Setup Library</button>
+            <button class="nav-btn" onclick="showPage('tips')">Tips & Consigli</button>
+        </nav>
+    </header>
+
+    <main id="setup-page" class="page">
+        <div class="selectors">
+            <input type="text" id="car-input" placeholder="Cerca auto (es: Maserati, GT-R, Corvette)" autocomplete="off">
+            <input type="text" id="track-input" placeholder="Cerca circuito (es: Monza, Spa, Nürburgring)" autocomplete="off">
+            <div id="car-suggestions" class="suggestions hidden"></div>
+            <div id="track-suggestions" class="suggestions hidden"></div>
+        </div>
+
+        <div class="setup-container">
+            <div class="setup-panel">
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('suspension')">Sospensioni</div>
+                    <div class="tab" onclick="showTab('aero')">Aerodinamica</div>
+                    <div class="tab" onclick="showTab('brakes')">Freni</div>
+                    <div class="tab" onclick="showTab('diff')">Differenziale</div>
+                    <div class="tab" onclick="showTab('gears')">Cambio</div>
+                </div>
+
+                <div id="suspension-tab" class="tab-content active">
+                    <h3>🔧 Sospensioni</h3>
+                    <div class="setup-section">
+                        <label>Altezza da terra Ant. (mm): <span id="rh-front-val">110</span></label>
+                        <input type="range" id="ride-height-front" min="80" max="200" value="110" oninput="updateValue('rh-front-val', this.value)">
+                    </div>
+                    <div class="setup-section">
+                        <label>Altezza da terra Post. (mm): <span id="rh-rear-val">120</span></label>
+                        <input type="range" id="ride-height-rear" min="80" max="200" value="120" oninput="updateValue('rh-rear-val', this.value)">
+                    </div>
+                    <div class="setup-section">
+                        <label>Anti-rollio Ant.: <span id="ar-front-val">4</span></label>
+                        <input type="range" id="anti-roll-front" min="1" max="7" value="4" oninput="updateValue('ar-front-val', this.value)">
+                    </div>
+                    <div class="setup-section">
+                        <label>Anti-rollio Post.: <span id="ar-rear-val">4</span></label>
+                        <input type="range" id="anti-roll-rear" min="1" max="7" value="4" oninput="updateValue('ar-rear-val', this.value)">
+                    </div>
+                </div>
+
+                <div id="aero-tab" class="tab-content">
+                    <h3>🌬️ Aerodinamica</h3>
+                    <div class="setup-section">
+                        <label>Deportanza Anteriore: <span id="aero-front-val">0</span></label>
+                        <input type="range" id="aero-front" min="0" max="100" value="0" oninput="updateValue('aero-front-val', this.value)">
+                    </div>
+                    <div class="setup-section">
+                        <label>Deportanza Posteriore: <span id="aero-rear-val">0</span></label>
+                        <input type="range" id="aero-rear" min="0" max="100" value="0" oninput="updateValue('aero-rear-val', this.value)">
+                    </div>
+                </div>
+
+                <div id="brakes-tab" class="tab-content">
+                    <h3>🔴 Freni</h3>
+                    <div class="setup-section">
+                        <label>Bilanciamento Freni: <span id="brake-balance-val">0</span></label>
+                        <input type="range" id="brake-balance" min="-10" max="10" value="0" oninput="updateValue('brake-balance-val', this.value)">
+                    </div>
+                </div>
+
+                <div id="diff-tab" class="tab-content">
+                    <h3>⚙️ Differenziale</h3>
+                    <div class="setup-section">
+                        <label>Coppia Iniziale Ant.: <span id="diff-init-front-val">0</span></label>
+                        <input type="range" id="diff-init-front" min="0" max="60" value="0" oninput="updateValue('diff-init-front-val', this.value)">
+                    </div>
+                    <div class="setup-section">
+                        <label>Coppia Iniziale Post.: <span id="diff-init-rear-val">10</span></label>
+                        <input type="range" id="diff-init-rear" min="0" max="60" value="10" oninput="updateValue('diff-init-rear-val', this.value)">
+                    </div>
+                </div>
+
+                <div id="gears-tab" class="tab-content">
+                    <h3>🏁 Cambio</h3>
+                    <div class="setup-section">
+                        <label>Rapporto Finale: <span id="final-gear-val">3.50</span></label>
+                        <input type="range" id="final-gear" min="2.50" max="5.00" step="0.01" value="3.50" oninput="updateValue('final-gear-val', this.value)">
+                    </div>
+                    <div class="gear-suggestions">
+                        <p><strong>💡 Consigli Cambio:</strong></p>
+                        <p id="gear-tip">Seleziona auto e circuito per consigli personalizzati</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="notes-panel">
+                <h3>📝 Note Setup</h3>
+                <textarea id="setup-notes" placeholder="Inserisci le tue note sul setup..."></textarea>
+                
+                <div class="action-buttons">
+                    <button onclick="saveSetup()">💾 Salva Setup</button>
+                    <button onclick="loadDefaultSetup()">🔄 Carica Default</button>
+                    <button onclick="exportSetup()">📤 Esporta JSON</button>
+                    <input type="file" id="import-file" accept=".json" onchange="importSetup()" style="display:none">
+                    <button onclick="document.getElementById('import-file').click()">📥 Importa JSON</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="library-page" class="page hidden">
+        <h2>📚 Libreria Setup Salvati</h2>
+        <div id="saved-setups"></div>
+    </main>
+
+    <main id="tips-page" class="page hidden">
+        <h2>💡 Tips & Consigli</h2>
+        <div class="tips-content">
+            <h3>🏎️ Setup Base per Tipo Auto</h3>
+            <p><strong>Auto Storiche:</strong> Sospensioni più morbide, meno aero, freni bilanciati</p>
+            <p><strong>GT moderne:</strong> Sospensioni rigide, alta aero, freni posteriori più forti</p>
+            <p><strong>Formula:</strong> Massima aero, sospensioni molto rigide, differenziale aggressivo</p>
+        </div>
+    </main>
+
+    <!-- IMPORTANTE: Includi i database PRIMA di app.js -->
+    <script src="carsDB.js"></script>
+    <script src="tracksDB.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

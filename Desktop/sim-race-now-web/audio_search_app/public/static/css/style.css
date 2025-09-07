@@ -1,0 +1,16 @@
+body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+form {
+  margin-bottom: 1rem;
+}
+#waveform {
+  margin: 1rem 0;
+  border: 1px solid #ddd;
+}
+pre {
+  background: #f8f8f8;
+  padding: 1rem;
+  border: 1px solid #eee;
+}

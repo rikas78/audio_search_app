@@ -1,0 +1,205 @@
+html, body {
+    height: 100%;
+    overflow: hidden; /* Previene lo scroll a livello del body, gestito internamente */
+}
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0a0e1a; /* Un blu notte profondo */
+    overscroll-behavior: none; /* Disabilita il "pull-to-refresh" su mobile */
+}
+#app-container {
+    height: 100vh; /* Usa 100vh per l'altezza totale */
+}
+/* Sidebar */
+.sidebar-bg {
+    background-color: rgba(17, 24, 39, 0.8); /* bg-gray-900 con trasparenza */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+.nav-link {
+    transition: all 0.2s ease-in-out;
+    border-left: 3px solid transparent;
+}
+.nav-link.active {
+    background-color: rgba(239, 68, 68, 0.15); /* red-500/15 */
+    color: #f87171; /* text-red-400 */
+    border-left-color: #ef4444;
+}
+.nav-link:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+}
+.main-content-bg {
+     background-image: radial-gradient(circle at top right, rgba(239, 68, 68, 0.1), transparent 40%),
+                      radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent 50%);
+}
+.cta-btn, .form-submit-btn, .tool-btn {
+    transition: all 0.3s ease;
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+}
+.cta-btn:hover, .form-submit-btn:hover, .tool-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+}
+.race-card, .info-card {
+    background-color: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+.race-card:hover {
+    transform: translateY(-5px);
+    border-color: #ef4444;
+}
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+}
+.tooltip-text {
+    visibility: hidden;
+    width: 220px;
+    background-color: #1f2937;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px;
+    position: absolute;
+    z-index: 50;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -110px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border: 1px solid #4b5563;
+}
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+.modal-backdrop {
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+}
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem;
+    color: white;
+    z-index: 1000;
+    transform: translateX(calc(100% + 20px));
+    transition: transform 0.3s ease-in-out;
+}
+.notification.show {
+    transform: translateX(0);
+}
+/* Stili per i tools */
+.tool-input, .tool-select, .tool-textarea {
+     background-color: rgba(17, 24, 39, 0.8);
+     border: 1px solid rgba(255, 255, 255, 0.2);
+     color: #e5e7eb;
+}
+.tool-tab {
+    background-color: rgba(30, 41, 59, 0.5);
+    transition: background-color 0.2s;
+    border: none;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: #d1d5db;
+}
+.tool-tab.active, .tool-tab:hover {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #ef4444;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #ef4444;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.suggestions {
+    position: absolute;
+    z-index: 10;
+    border: 1px solid #4b5563;
+    background-color: #1f2937;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 0.5rem;
+}
+.suggestion-item {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+.suggestion-item:hover {
+    background-color: #374151;
+}
+/* MTU Guide (Dark Mode) */
+.active-console-btn {
+    background-color: #ef4444;
+    color: white;
+}
+.inactive-console-btn {
+    background-color: #374151;
+    color: #d1d5db;
+}
+.step-card {
+    background-color: rgba(30, 41, 59, 0.7);
+    transition: transform 0.2s, border-color 0.2s;
+    border: 1px solid transparent;
+}
+.step-card:hover {
+    transform: translateY(-4px);
+    border-color: #ef4444;
+}
+.gemini-btn {
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+}
+.loader {
+    border: 4px solid #374151;
+    border-top: 4px solid #ef4444;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+#reaction-game-area {
+    cursor: pointer;
+}
+#reaction-target {
+    position: absolute;
+    background-color: #ef4444;
+    border-radius: 50%;
+    transition: all 0.1s;
+}
+.hidden { display: none; }
+/* Sidebar responsive */
+@media (max-width: 768px) {
+    #sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        position: fixed;
+        z-index: 60;
+        height: 100%;
+    }
+    #sidebar.open {
+        transform: translateX(0);
+    }
+    #main-content {
+        width: 100%;
+    }
+}

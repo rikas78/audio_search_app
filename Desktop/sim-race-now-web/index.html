@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sim is Real - Dashboard</title>
+
+  <!-- Tailwind CSS e font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0a0e1a;
+      color: #e5e7eb;
+      overscroll-behavior: none;
+      margin: 0;
+    }
+    #app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    aside.sidebar-bg {
+      width: 280px;
+      background-color: rgba(17,24,39,0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(255,255,255,0.1);
+      padding: 1rem;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    nav a.nav-link {
+      display: block;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.25rem;
+      color: #d1d5db;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      border-radius: 0 0.375rem 0.375rem 0;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+      user-select: none;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav a.nav-link.active {
+      background-color: rgba(239,68,68,0.15);
+      color: #f87171;
+      border-left-color: #ef4444;
+    }
+    nav a.nav-link:hover:not(.active) {
+      background-color: rgba(239,68,68,0.1);
+      color: #fca5a5;
+    }
+    #main-content {
+      flex-grow: 1;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at top right, rgba(239,68,68,0.1), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(16,185,129,0.1), transparent 50%);
+      overflow-y: auto;
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+    select {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.5rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      background-color: rgba(17,24,39,0.8);
+      color: #e5e7eb;
+      font-weight: 500;
+      appearance: none;
+      cursor: pointer;
+    }
+    #selezione {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #f87171;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      color: #e5e7eb;
+    }
+    th, td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+    }
+    th {
+      background-color: rgba(17,24,39,0.7);
+      font-weight: 600;
+    }
+    button.cta-btn {
+      margin-top: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #b91c1c, #ef4444);
+      box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+    button.cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(239,68,68,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <aside class="sidebar-bg">
+      <nav>
+        <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+        <a href="#" class="nav-link" data-page="find-race">Trova Gara</a>
+        <a href="#" class="nav-link" data-page="ongoing-race">Gare in Corso</a>
+        <a href="#" class="nav-link" data-page="waiting-room">Sala d'Attesa</a>
+        <a href="#" class="nav-link" data-page="create-race">Crea Gara</a>
+        <a href="#" class="nav-link" data-page="extra-services">Servizi Extra</a>
+        <a href="#" class="nav-link" data-page="rules">Regolamento</a>
+        <a href="#" class="nav-link" data-page="car-setup">Setup Auto</a>
+        <a href="#" class="nav-link" data-page="network-optimize">Ottimizza Rete</a>
+        <a href="#" class="nav-link" data-page="leaderboards">Classifiche</a>
+      </nav>
+      <select id="carSelect"></select>
+      <select id="trackSelect"></select>
+      <p id="selezione">Hai scelto: (auto) su (circuito)</p>
+    </aside>
+    <main id="main-content">
+      <section id="dashboard" class="page active">
+        <h1>Benvenuto nella Dashboard SIM is REAL</h1>
+        <p>Prossima gara tra: <strong id="next-race-timer">00:00</strong></p>
+        <p>Sei il più veloce? Scommettiamo di no. Mettiti alla prova. Gareggia, vinci e guadagna.</p>
+        <div style="margin-top: 1rem;">
+          <h2>Gare Ufficiali Sim is Real</h2>
+          <ul id="races-list" style="list-style:none; padding-left: 0;"></ul>
+        </div>
+      </section>
+
+      <section id="find-race" class="page">
+        <h1>Trova Gara</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="ongoing-race" class="page">
+        <h1>Gare in Corso</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="waiting-room" class="page">
+        <h1>Sala d'Attesa</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="create-race" class="page">
+        <h1>Crea Gara</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="extra-services" class="page">
+        <h1>Servizi Extra</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="rules" class="page">
+        <h1>Regolamento</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="car-setup" class="page">
+        <h1>Setup Auto</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="network-optimize" class="page">
+        <h1>Ottimizza Rete</h1>
+        <p>Prossimamente...</p>
+      </section>
+      <section id="leaderboards" class="page">
+        <h1>Classifiche</h1>
+        <table>
+          <thead>
+            <tr><th>Posizione</th><th>Giocatore</th><th>Punti</th></tr>
+          </thead>
+          <tbody id="playersTable"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Database auto e tracciati -->
+  <script src="carsDB.js"></script>
+  <script src="tracksDB.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navLinks = document.querySelectorAll('.nav-link');
+      const pages = document.querySelectorAll('.page');
+      const carSelect = document.getElementById('carSelect');
+      const trackSelect = document.getElementById('trackSelect');
+      const selezione = document.getElementById('selezione');
+      const racesList = document.getElementById('races-list');
+      const nextRaceTimer = document.getElementById('next-race-timer');
+      const playersTable = document.getElementById('playersTable');
+
+      // Gestione navigazione
+      navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          const pageId = link.getAttribute('data-page');
+          pages.forEach(page => {
+            page.classList.toggle('active', page.id === pageId);
+          });
+          if(pageId === 'leaderboards') renderLeaderboard();
+        });
+      });
+
+      // Popola select auto/tracciati
+      function popolaSelect(select, items) {
+        select.innerHTML = '';
+        items.forEach(i => {
+          let option = document.createElement('option');
+          option.value = i;
+          option.textContent = i;
+          select.appendChild(option);
+        });
+      }
+      popolaSelect(carSelect, window.carsDB || []);
+      popolaSelect(trackSelect, window.tracksDB || []);
+
+      // Aggiorna testo scelta
+      function aggiornaScelta() {
+        selezione.textContent = `Hai scelto: ${carSelect.value || '(auto)'} su ${trackSelect.value || '(circuito)'}`;
+      }
+      carSelect.addEventListener('change', aggiornaScelta);
+      trackSelect.addEventListener('change', aggiornaScelta);
+      aggiornaScelta();
+
+      // Lista gare di esempio
+      const exampleRaces = [
+        {
+          name: 'Weekly Gr.3 Challenge',
+          entryFee: '2 €',
+          participants: '1 / 16',
+          status: 'Iscritto',
+          details: 'Speciale: Consumo gomme/benzina x5',
+          category: 'Gr.3'
+        },
+        {
+          name: 'Spa Challenge',
+          entryFee: '5 €',
+          participants: '0 / 16',
+          status: 'Partecipa',
+          category: 'Gr.3',
+          carFilter: 'Gr.3'
+        },
+        {
+          name: 'Green Hell Pro',
+          entryFee: '10 €',
+          participants: '0 / 16',
+          status: 'Partecipa',
+          category: 'GT3'
+        },
+        {
+          name: 'Bonus Skulls Race',
+          entryFee: '400 Skulls',
+          participants: '0 / 16',
+          status: 'Partecipa',
+          category: 'Qualsiasi'
+        }
+      ];
+
+      // Render lista gare in dashboard
+      function renderRaces() {
+        racesList.innerHTML = '';
+        exampleRaces.forEach(race => {
+          let li = document.createElement('li');
+          li.style.marginBottom = '1rem';
+          li.style.padding = '0.75rem';
+          li.style.border = '1px solid rgba(239,68,68,0.3)';
+          li.style.borderRadius = '0.375rem';
+          li.style.backgroundColor = 'rgba(239,68,68,0.05)';
+          li.style.cursor = race.status === 'Partecipa' ? 'pointer' : 'default';
+
+          li.innerHTML = `
+            <div style="font-weight:bold; font-size:1.1rem; margin-bottom:0.25rem;">${race.name}</div>
+            <div>Auto: ${race.carFilter || 'Qualsiasi'}</div>
+            <div>Iscrizione: ${race.entryFee}</div>
+            <div>Partecipanti: ${race.participants}</div>
+            <button class="cta-btn" ${race.status !== 'Partecipa' ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>${race.status}</button>
+          `;
+          racesList.appendChild(li);
+        });
+      }
+
+      // Countdown esempio gara
+      function startCountdown(durationSec) {
+        let remaining = durationSec;
+        function tick() {
+          let min = Math.floor(remaining / 60).toString().padStart(2,'0');
+          let sec = (remaining % 60).toString().padStart(2,'0');
+          nextRaceTimer.textContent = `${min}:${sec}`;
+          if(remaining <= 0) return;
+          remaining--;
+          setTimeout(tick, 1000);
+        }
+        tick();
+      }
+
+      // Leaderboard esempio
+      const players = [
+        { name: 'Rik', points: 125 },
+        { name: 'Marco', points: 110 },
+        { name: 'Sara', points: 90 }
+      ];
+
+      function renderLeaderboard() {
+        playersTable.innerHTML = '';
+        players.sort((a,b) => b.points - a.points)
+          .forEach((p,i) => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `<td>${i+1}</td><td>${p.name}</td><td>${p.points}</td>`;
+            playersTable.appendChild(tr);
+          });
+      }
+
+      // Avvio della pagina
+      renderRaces();
+      startCountdown(363); // Es. 6 minuti e 3 secondi
+    });
+  </script>
+</body>
+</html>
